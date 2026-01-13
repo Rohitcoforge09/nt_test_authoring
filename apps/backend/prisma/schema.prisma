@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("POSTGRES_URL")
+}
+model User {
+  id           String   @id @default(uuid())
+  keycloakSub  String   @unique
+  username     String
+  roles        String[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+model Account {
+  id           String   @id @default(uuid())
+  number       String   @unique
+  type         String
+  balance      Float
+  ownerId      String
+  owner        User     @relation(fields: [ownerId], references: [id])
+  createdAt    DateTime @default(now())
+}
+model Transaction {
+  id           String   @id @default(uuid())
+  accountId    String
+  account      Account  @relation(fields: [accountId], references: [id])
+  amount       Float
+  currency     String
+  type         String
+  status       String
+  createdAt    DateTime @default(now())
+}
+model Approval {
+  id           String   @id @default(uuid())
+  transferId   String
+  approverId   String
+  status       String
+  comment      String?
+  createdAt    DateTime @default(now())
+}
+model AuditLog {
+  id           String   @id @default(uuid())
+  userId       String
+  action       String
+  entity       String
+  entityId     String
+  timestamp    DateTime @default(now())
+}
+model SupportCase {
+  id           String   @id @default(uuid())
+  userId       String
+  subject      String
+  description  String
+  status       String
+  createdAt    DateTime @default(now())
+}

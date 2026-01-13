@@ -1,0 +1,24 @@
+{
+  "realm": "nt-demo",
+  "enabled": true,
+  "users": [
+    { "username": "customer1", "enabled": true, "credentials": [{ "type": "password", "value": "Passw0rd!" }], "requiredActions": ["CONFIGURE_TOTP", "webauthn-register"], "realmRoles": ["Customer"] },
+    { "username": "rm1", "enabled": true, "credentials": [{ "type": "password", "value": "Passw0rd!" }], "requiredActions": ["CONFIGURE_TOTP", "webauthn-register"], "realmRoles": ["RelationshipManager", "mfa-required"] },
+    { "username": "ops1", "enabled": true, "credentials": [{ "type": "password", "value": "Passw0rd!" }], "requiredActions": ["CONFIGURE_TOTP"], "realmRoles": ["OperationsAnalyst"] },
+    { "username": "admin1", "enabled": true, "credentials": [{ "type": "password", "value": "Passw0rd!" }], "requiredActions": ["CONFIGURE_TOTP", "webauthn-register"], "realmRoles": ["Admin", "mfa-required"] }
+  ],
+  "roles": { "realm": [ { "name": "Customer" }, { "name": "RelationshipManager" }, { "name": "OperationsAnalyst" }, { "name": "Admin" }, { "name": "mfa-required" } ] },
+  "clients": [
+    { "clientId": "spa-client", "publicClient": true, "redirectUris": ["http://localhost:3000/*"], "protocol": "openid-connect", "attributes": { "pkce.code.challenge.method": "S256" } },
+    { "clientId": "api-client", "publicClient": false, "secret": "api-client-secret", "protocol": "openid-connect", "redirectUris": ["http://localhost:8080/*"], "serviceAccountsEnabled": true }
+  ],
+  "authenticationFlows": [
+    { "alias": "browser", "description": "Browser flow with MFA", "providerId": "basic-flow", "topLevel": true, "builtIn": false, "authenticationExecutions": [
+      { "authenticator": "auth-cookie", "requirement": "ALTERNATIVE" },
+      { "authenticator": "identity-provider-redirector", "requirement": "ALTERNATIVE" },
+      { "authenticator": "auth-username-password-form", "requirement": "REQUIRED" },
+      { "authenticator": "webauthn-authenticator", "requirement": "CONDITIONAL" },
+      { "authenticator": "auth-otp-form", "requirement": "CONDITIONAL" }
+    ] }
+  ]
+}
